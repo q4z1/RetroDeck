@@ -314,6 +314,12 @@ to mount itself. Zak McKracken (MEGASPUTM) mounts `zak2.d81` and keeps its
 saved games on `zaksaves.d81`; they stay in the unpacked folder until the ZIP
 is replaced.
 
+A D81 with no program on it, only data, is a save disk and not listed as a
+game. FMR 65 lies unpacked in a folder of its own: `FMR65.D81` (German) and
+`FMR65EN.D81` (English) are the games, and `FMR65SAV.D81` beside them is what
+both mount as drive 9 from the card. Since the folder is not a ZIP, their
+saved games end up in that file itself, not in the cache.
+
 A ZIP may hold a D81 for the real machine and one made for Xemu, named
 `…_XEMU.d81` (or `-XEMU`, ` XEMU`): the Xemu one is the game, its twin with
 the same name before the last `_`, `-` or space is left out. Paradroid 65

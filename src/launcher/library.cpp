@@ -181,6 +181,29 @@ void walk(const fs::path &dir, int depth, const std::function<void(const fs::pat
     }
 }
 
+// Whether a D81's directory lists no program, only data: a game's save disk
+// (FMR65's FMR65SAV.D81 with its SEQ files), which the game mounts itself.
+// A D81 whose directory cannot be read counts as a game.
+bool dataDisk(const fs::path &d81) {
+    std::ifstream in(d81, std::ios::binary);
+    std::error_code error;
+    if (!in || fs::file_size(d81, error) != 819200) return false;
+    // The directory from track 40, sector 3: 80 tracks of 40 sectors, counted from 1 and 0
+    int track = 40, number = 3;
+    for (int sectors = 0; track && sectors < 40; ++sectors) {
+        if (track < 1 || track > 80 || number < 0 || number > 39) return false;
+        unsigned char block[256];
+        in.seekg(((track - 1) * 40 + number) * 256);
+        if (!in.read(reinterpret_cast<char *>(block), sizeof block)) return false;
+        for (int i = 0; i < 8; ++i) {
+            if ((block[i * 32 + 2] & 0x07) == 0x02) return false; // a PRG
+        }
+        track = block[0];
+        number = block[1];
+    }
+    return !track;
+}
+
 // "Game (Disk 2 of 3)" -> disk 2; the rest of the name is the group
 const std::regex diskTag(R"(\s*[\(\[_\- ]\s*(disk|disc|side)\s*_?([0-9]+|[a-d])(\s*of\s*[0-9]+)?\s*[\)\]]?)",
                          std::regex::icase);
@@ -394,6 +417,7 @@ Library scanLibrary(const fs::path &root, const fs::path &config) {
                         add({member, path, inside.size});
                 }
             } else if (supported(entry.system, path)) {
+                if (entry.system == System::mega65 && lower(path.extension().string()) == ".d81" && dataDisk(path)) return;
                 std::error_code sizeError;
                 add({path, {}, fs::file_size(path, sizeError)});
             }
