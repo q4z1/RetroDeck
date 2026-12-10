@@ -704,13 +704,13 @@ void App::handleSettings(Action action) {
 
 // What a game can choose for itself (X), by system: each starts at
 // "Vorgabe", the setting, and steps through its own values
-enum class GameRow { emulator, joyPort, amigaModel, loadTurbo, screenshot, reset };
+enum class GameRow { emulator, joyPort, amigaModel, loadTurbo, secondSid, screenshot, reset };
 
 std::vector<GameRow> gameRows(System system) {
     switch (system) {
     case System::plus4:
         return {GameRow::emulator, GameRow::joyPort, GameRow::loadTurbo, GameRow::screenshot, GameRow::reset};
-    case System::c64: return {GameRow::joyPort, GameRow::loadTurbo, GameRow::screenshot, GameRow::reset};
+    case System::c64: return {GameRow::joyPort, GameRow::loadTurbo, GameRow::secondSid, GameRow::screenshot, GameRow::reset};
     case System::amiga: return {GameRow::amigaModel, GameRow::loadTurbo, GameRow::screenshot, GameRow::reset};
     case System::mega65:
     case System::pc: return {GameRow::screenshot, GameRow::reset};
@@ -759,6 +759,14 @@ void App::handleGameOptions(Action action) {
         break;
     }
     case GameRow::loadTurbo: options.loadTurbo = cycle(options.loadTurbo + 1, 3) - 1; break; // -1, 0, 1
+    case GameRow::secondSid: {
+        // where stereo SID music (2SID) expects it, $D420 the most common
+        static const std::array<const char *, 5> order{"", "$D420", "$D500", "$DE00", "$DF00"};
+        int index = 0;
+        for (int i = 0; i < 5; ++i) if (options.secondSid == order[static_cast<std::size_t>(i)]) index = i;
+        options.secondSid = order[static_cast<std::size_t>(cycle(index, 5))];
+        break;
+    }
     case GameRow::screenshot:
         // 0 (the system's), then 5 to 300 s in steps of 5
         options.screenshotSeconds = cycle(options.screenshotSeconds / 5, 61) * 5;
@@ -812,6 +820,10 @@ void App::drawGameOptions() {
         case GameRow::loadTurbo:
             label = "Turbo beim Laden";
             value = options.loadTurbo < 0 ? standard(settings_.loadTurbo ? "Ja" : "Nein") : options.loadTurbo ? "Ja" : "Nein";
+            break;
+        case GameRow::secondSid:
+            label = "Zweiter SID";
+            value = options.secondSid.empty() ? "Keiner" : options.secondSid;
             break;
         case GameRow::screenshot:
             label = "Screenshot nach";
@@ -1405,6 +1417,7 @@ void App::drawDetails(SDL_Rect area) {
         {"Emulator", toolchain_.emulatorName(game->system, settings)},
     };
     if (game->system == System::c64 || game->system == System::plus4) facts.emplace_back("Joystick", "Port " + std::to_string(settings.joyPort));
+    if (game->system == System::c64 && !settings.secondSid.empty()) facts.emplace_back("2. SID", settings.secondSid);
     facts.emplace_back("Ordner", game->folder + (game->archive.empty() ? "" : "  (ZIP)"));
     const int labelW = S(110);
     for (const auto &[label, value] : facts) {

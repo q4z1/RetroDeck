@@ -331,6 +331,13 @@ void planPc(Launch &launch, const Game &game, const fs::path &program) {
     launch.audioApp = game.title;
 }
 
+// A second SID for stereo music ("$D420" → -sid2address 0xd420); without
+// one VICE keeps what its own settings say
+void addSecondSid(std::vector<std::string> &argv, const std::string &address) {
+    if (address.size() != 5 || address.front() != '$') return;
+    argv.insert(argv.end(), {"-sidextra", "1", "-sid2address", "0x" + lower(address.substr(1))});
+}
+
 } // namespace
 
 Toolchain Toolchain::locate(const fs::path &root, const fs::path &launcherDir, const std::vector<fs::path> &amigaFolders) {
@@ -457,6 +464,7 @@ Launch planLaunch(const Game &game, const std::vector<fs::path> &media, const Se
         // (patches/vice-drive-warp.patch)
         if (settings.loadTurbo) launch.argv.insert(launch.argv.end(), {"-autostart-warp", "-drivewarp"});
         else launch.argv.insert(launch.argv.end(), {"+autostart-warp", "+drivewarp"});
+        if (c64) addSecondSid(launch.argv, settings.secondSid);
         if (c64 && extension == ".crt") launch.argv.insert(launch.argv.end(), {"-cartcrt", first.string()});
         else launch.argv.insert(launch.argv.end(), {"-autostart", first.string()});
         launch.audioApp = "VICE";
@@ -592,6 +600,7 @@ Launch planScreenshot(const Game &game, const std::vector<fs::path> &media, cons
                        // a PRG straight into memory: loading through the
                        // drive takes the Plus/4 longer than the seconds
                        "-autostartprgmode", "1"};
+        if (c64) addSecondSid(launch.argv, settings.secondSid);
         if (c64 && extension == ".crt") launch.argv.insert(launch.argv.end(), {"-cartcrt", first.string()});
         else launch.argv.insert(launch.argv.end(), {"-autostart", first.string()});
         launch.timeout = seconds + 30;

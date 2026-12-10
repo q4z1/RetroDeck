@@ -17,6 +17,7 @@ struct GameOptions {
     std::string amigaModel;     // "A500_OCS_1MB" or "A500_ECS_1MB"
     int loadTurbo = -1;         // 0 or 1
     int screenshotSeconds = 0;  // when its title shows (--make-screenshots)
+    std::string secondSid;      // C64: "$D420", "$D500", "$DE00" or "$DF00"
 
     bool empty() const;
 };
@@ -28,6 +29,7 @@ struct Settings {
     std::string amigaModel = "A500_OCS_1MB";
     int joyPort = 2;                     // C64 and Plus/4: the port the joystick is in
     bool loadTurbo = true;               // warp while a disk drive runs (all but Xemu)
+    std::string secondSid;               // C64: a second SID there (only a game's own choice)
     bool favoritesFirst = true;
     std::set<std::string> favorites;     // Game::key
     std::string lastGame;

@@ -37,7 +37,7 @@ std::filesystem::path videosDir() {
 }
 
 bool GameOptions::empty() const {
-    return joyPort == 0 && plus4Emulator.empty() && amigaModel.empty() && loadTurbo < 0 && screenshotSeconds == 0;
+    return joyPort == 0 && plus4Emulator.empty() && amigaModel.empty() && loadTurbo < 0 && screenshotSeconds == 0 && secondSid.empty();
 }
 
 void Settings::loadGames(const std::filesystem::path &file) {
@@ -57,6 +57,7 @@ void Settings::loadGames(const std::filesystem::path &file) {
         else if (key == "amiga-model") options.amigaModel = value;
         else if (key == "load-turbo") options.loadTurbo = value == "yes" ? 1 : value == "no" ? 0 : -1;
         else if (key == "screenshot-seconds") options.screenshotSeconds = std::max(0, std::atoi(value.c_str()));
+        else if (key == "second-sid") options.secondSid = value;
     }
 }
 
@@ -76,6 +77,7 @@ void Settings::saveGames(const std::filesystem::path &file) const {
             if (!options.amigaModel.empty()) out << "amiga-model = " << options.amigaModel << "\n";
             if (options.loadTurbo >= 0) out << "load-turbo = " << (options.loadTurbo ? "yes" : "no") << "\n";
             if (options.screenshotSeconds) out << "screenshot-seconds = " << options.screenshotSeconds << "\n";
+            if (!options.secondSid.empty()) out << "second-sid = " << options.secondSid << "\n";
         }
     }
     std::filesystem::rename(partial, file, error);
@@ -90,6 +92,7 @@ Settings Settings::forGame(const std::string &key) const {
     if (!options.plus4Emulator.empty()) settings.plus4Emulator = options.plus4Emulator;
     if (!options.amigaModel.empty()) settings.amigaModel = options.amigaModel;
     if (options.loadTurbo >= 0) settings.loadTurbo = options.loadTurbo != 0;
+    settings.secondSid = options.secondSid;
     return settings;
 }
 

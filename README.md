@@ -251,11 +251,12 @@ steps through its own values; *Alles auf Vorgabe* clears them.
 | Joystick-Port | C64, Plus/4 | port 1 or 2 (Boulder Dash reads port 1) |
 | Amiga-Modell | Amiga | A500 OCS or ECS |
 | Turbo beim Laden | Plus/4, C64, Amiga | yes or no (no for a game whose music plays while it loads) |
+| Zweiter SID | C64 | none, $D420, $D500, $DE00 or $DF00: where a game's stereo music (2SID) expects the second SID |
 | Screenshot nach | all | seconds until its title, for `--make-screenshots` |
 
 They are kept in `~/.config/retrodeck/games.conf`, under the game's file
 (`ZIP#file` for one in a ZIP): starting the game, its details (emulator,
-joystick port) and its screenshot follow them.
+joystick port, second SID) and its screenshot follow them.
 
 In Game Mode, Steam shows every controller as a "Steam Virtual Gamepad" with
 the same vendor and product; they cannot be hidden from each other by that,
